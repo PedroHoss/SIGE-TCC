@@ -1,6 +1,6 @@
 #{extends 'main.html' /}
 
-#{set title:'Login - COSGEM' /}
+#{set title:'Login - SIGE' /}
 
 <div class="row justify-content-center">
 
@@ -20,23 +20,23 @@
 
                     <div class="mb-3">
 
-                        <label for="matricula" class="form-label">
-                            Matrícula:
+                        <label for="email" class="form-label">
+                            E-mail institucional:
                         </label>
 
                         <input
-                            type="text"
-                            id="matricula"
-                            name="matricula"
+                            type="email"
+                            id="email"
+                            name="email"
                             class="form-control"
-                            placeholder="Digite sua matrícula"
-                            inputmode="numeric"
-                            maxlength="14"
+                            placeholder="Digite seu e-mail institucional"
+                            maxlength="150"
                             autocomplete="username"
                             required
                         >
 
                     </div>
+
 
                     <div class="mb-3">
 
@@ -50,11 +50,13 @@
                             name="senha"
                             class="form-control"
                             placeholder="Digite sua senha"
+                            maxlength="128"
                             autocomplete="current-password"
                             required
                         >
 
                     </div>
+
 
                     <div class="d-grid">
 
@@ -68,6 +70,7 @@
                     </div>
 
                 </form>
+
 
                 <p class="text-center mt-3 mb-0">
 

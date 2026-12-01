@@ -2,915 +2,2886 @@
 
 #{extends 'main.html' /}
 
+
+
 #{if exibindoHistorico}
-    #{set title:'Histórico de Solicitações - COSGEM' /}
+
+    #{set title:'Histórico de Solicitações - SIGE' /}
+
 #{/if}
+
 #{else}
+
     #{if session['perfilUsuario'] == 'SOLICITANTE'}
-        #{set title:'Minhas Solicitações - COSGEM' /}
+
+        #{set title:'Minhas Solicitações - SIGE' /}
+
     #{/if}
+
     #{else}
-        #{set title:'Solicitações - COSGEM' /}
+
+        #{set title:'Solicitações - SIGE' /}
+
     #{/else}
+
 #{/else}
 
+
+
 <div class="card">
+
+
+
     <div class="card-body">
 
-        
+
+
         <div class="d-flex justify-content-between align-items-center mb-4">
 
+
+
             #{if exibindoHistorico}
+
+
+
                 <h1 class="card-title mb-0">
+
                     HISTÓRICO DE SOLICITAÇÕES
+
                 </h1>
+
+
+
             #{/if}
+
             #{else}
+
+
+
                 #{if session['perfilUsuario'] == 'SOLICITANTE'}
+
+
+
                     <h1 class="card-title mb-0">
+
                         MINHAS SOLICITAÇÕES
+
                     </h1>
+
+
+
                 #{/if}
+
                 #{else}
+
+
+
                     <h1 class="card-title mb-0">
+
                         SOLICITAÇÕES
+
                     </h1>
+
+
+
                 #{/else}
+
+
+
             #{/else}
+
+
 
             <div class="d-flex gap-2 flex-wrap">
 
+
+
                 #{if session['perfilUsuario'] == 'ADMINISTRADOR' && !exibindoHistorico}
-                    <a href="@{Dashboard.index}" class="btn btn-outline-primary">
+
+
+
+                    <a href="@{Dashboard.index}"
+
+                       class="btn btn-outline-primary">
+
+
+
                         PAINEL
+
+
+
                     </a>
+
+
+
                 #{/if}
+
+
 
                 #{if exibindoHistorico}
-                    <a href="@{Solicitacoes.listar}" class="btn btn-secondary">
+
+
+
+                    <a href="@{Solicitacoes.listar}"
+
+                       class="btn btn-secondary">
+
+
+
                         VOLTAR ÀS SOLICITAÇÕES
+
+
+
                     </a>
+
+
+
                 #{/if}
+
                 #{else}
-                    <a href="@{Solicitacoes.historico}" class="btn btn-outline-secondary">
+
+
+
+                    <a href="@{Solicitacoes.historico}"
+
+                       class="btn btn-outline-secondary">
+
+
+
                         HISTÓRICO
+
+
+
                     </a>
+
+
 
                     #{if session['perfilUsuario'] == 'SOLICITANTE'}
-                        <a href="@{Solicitacoes.form}" class="btn btn-primary">
+
+
+
+                        <a href="@{Solicitacoes.form}"
+
+                           class="btn btn-primary">
+
+
+
                             NOVA SOLICITAÇÃO
+
+
+
                         </a>
+
+
+
                     #{/if}
+
+
+
                 #{/else}
 
+
+
             </div>
+
+
+
         </div>
 
-        
+
+
+
+
+        <!-- FORMULÁRIO DE PESQUISA -->
+
+
+
         <form
+
             id="formPesquisaAjax"
+
             data-ajax-url="@{Solicitacoes.buscarAjax}"
+
             data-historico="${exibindoHistorico}"
+
+
+
             #{if exibindoHistorico}
+
                 action="@{Solicitacoes.historico}"
+
             #{/if}
+
             #{else}
+
                 action="@{Solicitacoes.listar}"
+
             #{/else}
+
+
+
             method="GET"
+
             class="mb-4"
+
         >
 
+
+
             <div class="card bg-light border">
+
+
+
                 <div class="card-body">
 
+
+
                     <h5 class="mb-3">
+
                         FILTROS DE PESQUISA
+
                     </h5>
+
+
 
                     <div class="row g-3">
 
-                       
-                        <div class="col-md-6">
-                            <label class="form-label">
-                                NOME DO SOLICITANTE
-                            </label>
 
-                            <input
-                                type="text"
-                                name="termo"
-                                value="${termo}"
-                                class="form-control"
-                                placeholder="Digite o nome do solicitante"
-                            >
-                        </div>
 
-                        
-                        <div class="col-md-6">
+
+
+                        <!-- NOME DO SOLICITANTE -->
+
+                        <!-- EXCLUSIVO DO ADMINISTRADOR -->
+
+
+
+                        #{if session['perfilUsuario'] == 'ADMINISTRADOR'}
+
+
+
+                            <div class="col-md-6">
+
+
+
+                                <label class="form-label">
+
+                                    NOME DO SOLICITANTE
+
+                                </label>
+
+
+
+                                <input
+
+                                    type="text"
+
+                                    name="termo"
+
+                                    value="${termo}"
+
+                                    class="form-control"
+
+                                    placeholder="Digite o nome do solicitante"
+
+                                >
+
+
+
+                            </div>
+
+
+
+                        #{/if}
+
+
+
+
+
+                        <!-- PROTOCOLO -->
+
+
+
+                        <div class="#{if session['perfilUsuario'] == 'ADMINISTRADOR'}col-md-6#{/if}#{else}col-md-3#{/else}">
+
+
+
                             <label class="form-label">
+
                                 PROTOCOLO
+
                             </label>
+
+
 
                             <input
+
                                 type="text"
+
                                 name="protocolo"
+
                                 value="${protocolo}"
+
                                 class="form-control"
-                                placeholder="Ex.: COSGEM-2026-0001"
+
+                                placeholder="Ex.: SIGE-2026-0001"
+
                             >
+
+
+
                         </div>
 
-                        
-                        <div class="col-md-4">
+
+
+
+
+                        <!-- STATUS -->
+
+
+
+                        <div class="#{if session['perfilUsuario'] == 'ADMINISTRADOR'}col-md-4#{/if}#{else}col-md-3#{/else}">
+
+
+
                             <label class="form-label">
+
                                 STATUS
+
                             </label>
 
-                            <select name="statusFiltro" class="form-select">
 
-                                <option value="">TODOS</option>
+
+                            <select
+
+                                name="statusFiltro"
+
+                                class="form-select"
+
+                            >
+
+
+
+                                <option value="">
+
+                                    TODOS
+
+                                </option>
+
+
 
                                 #{if !exibindoHistorico}
-                                    <option value="ABERTA"
-                                        #{if statusFiltro == 'ABERTA'}selected#{/if}>
+
+
+
+                                    <option
+
+                                        value="ABERTA"
+
+                                        #{if statusFiltro == 'ABERTA'}selected#{/if}
+
+                                    >
+
                                         ABERTA
+
                                     </option>
 
-                                    <option value="EM_ANDAMENTO"
-                                        #{if statusFiltro == 'EM_ANDAMENTO'}selected#{/if}>
+
+
+                                    <option
+
+                                        value="EM_ANDAMENTO"
+
+                                        #{if statusFiltro == 'EM_ANDAMENTO'}selected#{/if}
+
+                                    >
+
                                         EM ANDAMENTO
+
                                     </option>
+
+
+
                                 #{/if}
+
+
 
                                 #{if exibindoHistorico || session['perfilUsuario'] == 'SOLICITANTE'}
-                                    <option value="FINALIZADA"
-                                        #{if statusFiltro == 'FINALIZADA'}selected#{/if}>
+
+
+
+                                    <option
+
+                                        value="FINALIZADA"
+
+                                        #{if statusFiltro == 'FINALIZADA'}selected#{/if}
+
+                                    >
+
                                         FINALIZADA
+
                                     </option>
 
-                                    <option value="CANCELADA"
-                                        #{if statusFiltro == 'CANCELADA'}selected#{/if}>
+
+
+                                    <option
+
+                                        value="CANCELADA"
+
+                                        #{if statusFiltro == 'CANCELADA'}selected#{/if}
+
+                                    >
+
                                         CANCELADA
+
                                     </option>
+
+
+
                                 #{/if}
 
+
+
                             </select>
+
+
+
                         </div>
 
-                        
-                        <div class="col-md-4">
+
+
+
+
+                        <!-- PRIORIDADE -->
+
+
+
+                        <div class="#{if session['perfilUsuario'] == 'ADMINISTRADOR'}col-md-4#{/if}#{else}col-md-3#{/else}">
+
+
+
                             <label class="form-label">
+
                                 PRIORIDADE
+
                             </label>
 
-                            <select name="prioridadeFiltro" class="form-select">
 
-                                <option value="">TODAS</option>
 
-                                <option value="BAIXA"
-                                    #{if prioridadeFiltro == 'BAIXA'}selected#{/if}>
+                            <select
+
+                                name="prioridadeFiltro"
+
+                                class="form-select"
+
+                            >
+
+
+
+                                <option value="">
+
+                                    TODAS
+
+                                </option>
+
+
+
+                                <option
+
+                                    value="BAIXA"
+
+                                    #{if prioridadeFiltro == 'BAIXA'}selected#{/if}
+
+                                >
+
                                     BAIXA
+
                                 </option>
 
-                                <option value="MEDIA"
-                                    #{if prioridadeFiltro == 'MEDIA'}selected#{/if}>
+
+
+                                <option
+
+                                    value="MEDIA"
+
+                                    #{if prioridadeFiltro == 'MEDIA'}selected#{/if}
+
+                                >
+
                                     MÉDIA
+
                                 </option>
 
-                                <option value="ALTA"
-                                    #{if prioridadeFiltro == 'ALTA'}selected#{/if}>
+
+
+                                <option
+
+                                    value="ALTA"
+
+                                    #{if prioridadeFiltro == 'ALTA'}selected#{/if}
+
+                                >
+
                                     ALTA
+
                                 </option>
 
-                                <option value="URGENTE"
-                                    #{if prioridadeFiltro == 'URGENTE'}selected#{/if}>
+
+
+                                <option
+
+                                    value="URGENTE"
+
+                                    #{if prioridadeFiltro == 'URGENTE'}selected#{/if}
+
+                                >
+
                                     URGENTE
+
                                 </option>
+
+
 
                             </select>
+
+
+
                         </div>
 
-                       
-                        <div class="col-md-4">
+
+
+
+
+                        <!-- TIPO DE SERVIÇO -->
+
+
+
+                        <div class="#{if session['perfilUsuario'] == 'ADMINISTRADOR'}col-md-4#{/if}#{else}col-md-3#{/else}">
+
+
+
                             <label class="form-label">
+
                                 TIPO DE SERVIÇO
+
                             </label>
 
-                            <select name="tipoServicoId" class="form-select">
 
-                                <option value="">TODOS</option>
+
+                            <select
+
+                                name="tipoServicoId"
+
+                                class="form-select"
+
+                            >
+
+
+
+                                <option value="">
+
+                                    TODOS
+
+                                </option>
+
+
 
                                 #{list items:tiposServicos, as:'tipo'}
+
+
+
                                     <option
+
                                         value="${tipo.id}"
+
                                         #{if tipoServicoId != null && tipoServicoId.toString() == tipo.id.toString()}selected#{/if}
+
                                     >
+
                                         ${tipo.nome}
+
                                     </option>
+
+
+
                                 #{/list}
 
+
+
                             </select>
+
+
+
                         </div>
 
+
+
                     </div>
 
-                    
+
+
+
+
+                    <!-- BOTÕES DE PESQUISA -->
+
+
+
                     <div class="d-flex gap-2 flex-wrap mt-4">
 
-                        <button type="submit" class="btn btn-primary">
+
+
+                        <button
+
+                            type="submit"
+
+                            class="btn btn-primary"
+
+                        >
+
+
+
                             PESQUISAR
+
+
+
                         </button>
 
+
+
                         #{if exibindoHistorico}
+
+
+
                             <a
+
                                 href="@{Solicitacoes.historico}"
+
                                 class="btn btn-outline-secondary"
+
                             >
+
+
+
                                 LIMPAR FILTROS
+
+
+
                             </a>
+
+
+
                         #{/if}
+
                         #{else}
+
+
+
                             <a
+
                                 href="@{Solicitacoes.listar}"
+
                                 class="btn btn-outline-secondary"
+
                             >
+
+
+
                                 LIMPAR FILTROS
+
+
+
                             </a>
+
+
+
                         #{/else}
+
+
 
                     </div>
 
+
+
                 </div>
+
+
+
             </div>
+
+
 
         </form>
 
-       
+
+
+
+
+        <!-- MENSAGEM DE PESQUISA -->
+
+
+
         <div id="mensagemPesquisaAjax">
+
+
+
             #{if mensagemPesquisa}
+
+
+
                 <div class="alert alert-danger">
+
+
+
                     ${mensagemPesquisa}
+
+
+
                 </div>
+
+
+
             #{/if}
+
+
+
         </div>
 
-        
+
+
+
+
+        <!-- RESULTADO DAS SOLICITAÇÕES -->
+
+
+
         <div id="resultadoSolicitacoes">
+
+
 
             #{if solicitacoes}
 
+
+
                 <div class="table-responsive">
+
+
 
                     <table class="table table-striped table-hover align-middle">
 
+
+
                         <thead>
+
+
+
                             <tr>
+
+
+
                                 <th>Protocolo</th>
+
                                 <th>Solicitante</th>
+
                                 <th>Local</th>
+
                                 <th>Tipo de Serviço</th>
+
                                 <th>Status</th>
+
                                 <th>Prioridade</th>
+
                                 <th>Prazo Estimado</th>
+
                                 <th>Ações</th>
+
+
+
                             </tr>
+
+
+
                         </thead>
+
+
 
                         <tbody>
 
+
+
                             #{list items:solicitacoes, as:'solicitacao'}
+
+
 
                                 <tr>
 
-                                   
+
+
+
+
+                                    <!-- PROTOCOLO -->
+
+
+
                                     <td>
+
+
+
                                         #{if solicitacao.protocolo}
+
+
+
                                             <span class="badge bg-dark">
+
+
+
                                                 ${solicitacao.protocolo}
+
+
+
                                             </span>
+
+
+
                                         #{/if}
+
                                         #{else}
+
+
+
                                             <span class="text-muted">
+
+
+
                                                 NÃO GERADO
+
+
+
                                             </span>
+
+
+
                                         #{/else}
+
+
+
                                     </td>
 
-                                    
+
+
+
+
+                                    <!-- SOLICITANTE -->
+
+
+
                                     <td>
+
+
+
                                         ${solicitacao.solicitante}
+
+
+
                                     </td>
 
-                                    
+
+
+
+
+                                    <!-- LOCAL -->
+
+
+
                                     <td>
+
+
+
                                         ${solicitacao.local}
+
+
+
                                     </td>
 
-                                    
+
+
+
+
+                                    <!-- TIPO DE SERVIÇO -->
+
+
+
                                     <td>
+
+
+
                                         ${solicitacao.tipoServico.nome}
+
+
+
                                     </td>
 
-                                    
+
+
+
+
+                                    <!-- STATUS -->
+
+
+
                                     <td>
+
+
 
                                         #{if solicitacao.status == models.Status.ABERTA}
+
+
+
                                             <span class="badge bg-primary">
+
+
+
                                                 ABERTA
+
+
+
                                             </span>
+
+
+
                                         #{/if}
+
+
 
                                         #{elseif solicitacao.status == models.Status.EM_ANDAMENTO}
+
+
+
                                             <span class="badge bg-warning text-dark">
+
+
+
                                                 EM ANDAMENTO
+
+
+
                                             </span>
+
+
+
                                         #{/elseif}
+
+
 
                                         #{elseif solicitacao.status == models.Status.FINALIZADA}
+
+
+
                                             <span class="badge bg-success">
+
+
+
                                                 FINALIZADA
+
+
+
                                             </span>
+
+
+
                                         #{/elseif}
+
+
 
                                         #{elseif solicitacao.status == models.Status.CANCELADA}
+
+
+
                                             <span class="badge bg-danger">
+
+
+
                                                 CANCELADA
+
+
+
                                             </span>
+
+
+
                                         #{/elseif}
+
+
 
                                     </td>
 
-                                    
+
+
+
+
+                                    <!-- PRIORIDADE -->
+
+
+
                                     <td>
+
+
 
                                         #{if solicitacao.prioridade == models.Prioridade.BAIXA}
+
+
+
                                             <span class="badge bg-success">
+
+
+
                                                 BAIXA
+
+
+
                                             </span>
+
+
+
                                         #{/if}
 
+
+
                                         #{elseif solicitacao.prioridade == models.Prioridade.MEDIA}
+
+
+
                                             <span class="badge bg-info text-dark">
+
+
+
                                                 MÉDIA
+
+
+
                                             </span>
+
+
+
                                         #{/elseif}
+
+
 
                                         #{elseif solicitacao.prioridade == models.Prioridade.ALTA}
+
+
+
                                             <span class="badge bg-warning text-dark">
+
+
+
                                                 ALTA
+
+
+
                                             </span>
+
+
+
                                         #{/elseif}
+
+
 
                                         #{elseif solicitacao.prioridade == models.Prioridade.URGENTE}
+
+
+
                                             <span class="badge bg-danger">
+
+
+
                                                 URGENTE
+
+
+
                                             </span>
+
+
+
                                         #{/elseif}
 
+
+
                                         #{else}
+
+
+
                                             <span class="badge bg-secondary">
+
+
+
                                                 NÃO DEFINIDA
+
+
+
                                             </span>
+
+
+
                                         #{/else}
+
+
 
                                     </td>
 
-                                    
+
+
+
+
+                                    <!-- PRAZO ESTIMADO -->
+
+
+
                                     <td>
+
+
 
                                         #{if solicitacao.prazoEstimado}
 
+
+
                                             <div class="mb-1">
+
+
+
                                                 <strong>
+
+
+
                                                     ${solicitacao.prazoEstimado.format('dd/MM/yyyy')}
+
+
+
                                                 </strong>
+
+
+
                                             </div>
+
+
 
                                             #{if solicitacao.situacaoPrazo == 'ATRASADO'}
 
+
+
                                                 <span class="badge bg-danger">
+
+
+
                                                     ATRASADO -
+
+
+
                                                     ${solicitacao.diasAtraso}
+
+
+
                                                     #{if solicitacao.diasAtraso == 1}
+
+
+
                                                         DIA
+
+
+
                                                     #{/if}
+
                                                     #{else}
+
+
+
                                                         DIAS
+
+
+
                                                     #{/else}
+
+
+
                                                 </span>
 
+
+
                                             #{/if}
+
+
 
                                             #{elseif solicitacao.situacaoPrazo == 'VENCE HOJE'}
 
+
+
                                                 <span class="badge bg-warning text-dark">
+
+
+
                                                     VENCE HOJE
+
+
+
                                                 </span>
 
+
+
                                             #{/elseif}
+
+
 
                                             #{elseif solicitacao.situacaoPrazo == 'VENCE AMANHÃ'}
 
+
+
                                                 <span class="badge bg-warning text-dark">
+
+
+
                                                     VENCE AMANHÃ
+
+
+
                                                 </span>
 
+
+
                                             #{/elseif}
+
+
 
                                             #{elseif solicitacao.situacaoPrazo == 'DENTRO DO PRAZO'}
 
+
+
                                                 <span class="badge bg-success">
+
+
+
                                                     DENTRO DO PRAZO
+
+
+
                                                 </span>
 
+
+
                                             #{/elseif}
+
+
 
                                             #{elseif solicitacao.situacaoPrazo == 'FINALIZADA'}
 
+
+
                                                 <span class="badge bg-success">
+
+
+
                                                     FINALIZADA
+
+
+
                                                 </span>
 
+
+
                                             #{/elseif}
+
+
 
                                             #{elseif solicitacao.situacaoPrazo == 'CANCELADA'}
 
+
+
                                                 <span class="badge bg-secondary">
+
+
+
                                                     CANCELADA
+
+
+
                                                 </span>
+
+
 
                                             #{/elseif}
 
+
+
                                         #{/if}
+
+
 
                                         #{else}
 
+
+
                                             <span class="text-muted">
+
+
+
                                                 NÃO DEFINIDO
+
+
+
                                             </span>
+
+
 
                                         #{/else}
 
+
+
                                     </td>
 
-                                    
+
+
+
+
+                                    <!-- AÇÕES -->
+
+
+
                                     <td>
+
+
 
                                         <div class="d-flex gap-1 flex-wrap">
 
-                                            
+
+
+
+
+                                            <!-- DETALHAR -->
+
+
+
                                             <a
+
                                                 href="@{Solicitacoes.detalhar(solicitacao.id)}"
+
                                                 class="btn btn-sm btn-info"
+
                                             >
+
+
+
                                                 DETALHAR
+
+
+
                                             </a>
 
-                                            
+
+
+
+
+                                            <!-- EDITAR -->
+
+
+
                                             #{if session['perfilUsuario'] == 'SOLICITANTE'
+
                                                 && solicitacao.status == models.Status.ABERTA}
 
+
+
                                                 <a
+
                                                     href="@{Solicitacoes.editar(solicitacao.id)}"
+
                                                     class="btn btn-sm btn-warning"
+
                                                 >
+
+
+
                                                     EDITAR
+
+
+
                                                 </a>
+
+
 
                                             #{/if}
 
-                                            
+
+
+
+
+                                            <!-- DEFINIR OU ALTERAR PRAZO -->
+
+
+
                                             #{if session['perfilUsuario'] == 'ADMINISTRADOR'
+
                                                 && solicitacao.status != models.Status.FINALIZADA
+
                                                 && solicitacao.status != models.Status.CANCELADA}
 
+
+
                                                 <a
+
                                                     href="@{Solicitacoes.definirPrazo(solicitacao.id)}"
+
                                                     class="btn btn-sm btn-outline-primary"
+
                                                 >
+
+
+
                                                     #{if solicitacao.prazoEstimado}
+
+
+
                                                         ALTERAR PRAZO
+
+
+
                                                     #{/if}
+
                                                     #{else}
+
+
+
                                                         DEFINIR PRAZO
+
+
+
                                                     #{/else}
+
+
+
                                                 </a>
+
+
 
                                             #{/if}
 
-                                            
+
+
+
+
+                                            <!-- INICIAR -->
+
+
+
                                             #{if session['perfilUsuario'] == 'ADMINISTRADOR'
+
                                                 && solicitacao.status == models.Status.ABERTA}
 
+
+
                                                 <a
+
                                                     href="@{Solicitacoes.iniciar(solicitacao.id)}"
+
                                                     class="btn btn-sm btn-primary"
+
                                                 >
+
+
+
                                                     INICIAR
+
+
+
                                                 </a>
+
+
 
                                             #{/if}
 
-                                            
+
+
+
+
+                                            <!-- FINALIZAR -->
+
+
+
                                             #{if session['perfilUsuario'] == 'ADMINISTRADOR'
+
                                                 && solicitacao.status == models.Status.EM_ANDAMENTO}
 
+
+
                                                 <a
+
                                                     href="@{Solicitacoes.finalizar(solicitacao.id)}"
+
                                                     class="btn btn-sm btn-success"
+
                                                 >
+
+
+
                                                     FINALIZAR
+
+
+
                                                 </a>
+
+
 
                                             #{/if}
 
-                                            
+
+
+
+
+                                            <!-- CANCELAR -->
+
+
+
                                             #{if (session['perfilUsuario'] == 'SOLICITANTE'
+
                                                 || session['perfilUsuario'] == 'ADMINISTRADOR')
+
                                                 && solicitacao.status == models.Status.ABERTA}
 
+
+
                                                 <a
+
                                                     href="@{Solicitacoes.cancelar(solicitacao.id)}"
+
                                                     class="btn btn-sm btn-danger"
+
                                                 >
+
+
+
                                                     CANCELAR
+
+
+
                                                 </a>
 
+
+
                                             #{/if}
+
+
 
                                         </div>
 
+
+
                                     </td>
+
+
 
                                 </tr>
 
+
+
                             #{/list}
+
+
 
                         </tbody>
 
+
+
                     </table>
 
+
+
                 </div>
+
+
 
             #{/if}
 
+
+
             #{else}
 
+
+
                 <div class="alert alert-info">
+
+
+
                     #{if exibindoHistorico}
+
+
+
                         NENHUMA SOLICITAÇÃO NO HISTÓRICO.
+
+
+
                     #{/if}
+
                     #{else}
+
+
+
                         NENHUMA SOLICITAÇÃO ENCONTRADA.
+
+
+
                     #{/else}
+
+
+
                 </div>
+
+
 
             #{/else}
 
+
+
         </div>
 
+
+
     </div>
+
+
+
 </div>
 
 
+
+
+
 <script>
+
+
+
 document.addEventListener("DOMContentLoaded", function () {
 
-    var formulario = document.getElementById("formPesquisaAjax");
-    var resultado = document.getElementById("resultadoSolicitacoes");
-    var mensagem = document.getElementById("mensagemPesquisaAjax");
+
+
+
+
+    // ELEMENTOS DA INTERFACE
+
+
+
+    var formulario =
+
+        document.getElementById("formPesquisaAjax");
+
+
+
+    var resultado =
+
+        document.getElementById("resultadoSolicitacoes");
+
+
+
+    var mensagem =
+
+        document.getElementById("mensagemPesquisaAjax");
+
+
+
+
 
     if (!formulario || !resultado || !window.fetch) {
+
+
+
         return;
+
     }
+
+
+
+
+
+    // IDENTIFICAÇÃO DO PERFIL
+
+
 
     var perfil = "${session['perfilUsuario']}";
-    var exibindoHistorico = formulario.getAttribute("data-historico") === "true";
+
+
+
+    var exibindoHistorico =
+
+        formulario.getAttribute("data-historico") === "true";
+
+
+
+
+
+    // CRIAR CÉLULA DA TABELA
+
+
 
     function criarCelula(linha, conteudo) {
+
+
+
         var celula = document.createElement("td");
-        celula.textContent = conteudo == null ? "" : conteudo;
+
+
+
+        celula.textContent =
+
+            conteudo == null ? "" : conteudo;
+
+
+
         linha.appendChild(celula);
+
+
+
         return celula;
+
     }
+
+
+
+
+
+    // CRIAR BOTÃO DE AÇÃO
+
+
 
     function criarBotao(texto, classe, endereco) {
+
+
+
         var link = document.createElement("a");
+
+
+
         link.href = endereco;
+
+
+
         link.className = "btn btn-sm " + classe;
+
+
+
         link.textContent = texto;
+
+
+
         return link;
+
     }
+
+
+
+
+
+    // FORMATAR STATUS
+
+
 
     function formatarStatus(status) {
+
+
+
         var configuracoes = {
-            "ABERTA": ["ABERTA", "bg-primary"],
-            "EM_ANDAMENTO": ["EM ANDAMENTO", "bg-warning text-dark"],
-            "FINALIZADA": ["FINALIZADA", "bg-success"],
-            "CANCELADA": ["CANCELADA", "bg-danger"]
+
+
+
+            "ABERTA": [
+
+                "ABERTA",
+
+                "bg-primary"
+
+            ],
+
+
+
+            "EM_ANDAMENTO": [
+
+                "EM ANDAMENTO",
+
+                "bg-warning text-dark"
+
+            ],
+
+
+
+            "FINALIZADA": [
+
+                "FINALIZADA",
+
+                "bg-success"
+
+            ],
+
+
+
+            "CANCELADA": [
+
+                "CANCELADA",
+
+                "bg-danger"
+
+            ]
+
+
+
         };
 
-        return configuracoes[status] || [status || "NÃO INFORMADO", "bg-secondary"];
+
+
+        return configuracoes[status]
+
+            || [
+
+                status || "NÃO INFORMADO",
+
+                "bg-secondary"
+
+            ];
+
     }
+
+
+
+
+
+    // FORMATAR PRIORIDADE
+
+
 
     function formatarPrioridade(prioridade) {
+
+
+
         var configuracoes = {
-            "BAIXA": ["BAIXA", "bg-success"],
-            "MEDIA": ["MÉDIA", "bg-info text-dark"],
-            "ALTA": ["ALTA", "bg-warning text-dark"],
-            "URGENTE": ["URGENTE", "bg-danger"]
+
+
+
+            "BAIXA": [
+
+                "BAIXA",
+
+                "bg-success"
+
+            ],
+
+
+
+            "MEDIA": [
+
+                "MÉDIA",
+
+                "bg-info text-dark"
+
+            ],
+
+
+
+            "ALTA": [
+
+                "ALTA",
+
+                "bg-warning text-dark"
+
+            ],
+
+
+
+            "URGENTE": [
+
+                "URGENTE",
+
+                "bg-danger"
+
+            ]
+
+
+
         };
 
-        return configuracoes[prioridade] || ["NÃO DEFINIDA", "bg-secondary"];
+
+
+        return configuracoes[prioridade]
+
+            || [
+
+                "NÃO DEFINIDA",
+
+                "bg-secondary"
+
+            ];
+
     }
 
+
+
+
+
+    // CRIAR BADGE
+
+
+
     function criarBadge(texto, classe) {
+
+
+
         var badge = document.createElement("span");
+
+
+
         badge.className = "badge " + classe;
+
+
+
         badge.textContent = texto;
+
+
+
         return badge;
+
     }
+
+
+
+
+
+    // MONTAR TABELA DE SOLICITAÇÕES
+
+
 
     function montarTabela(solicitacoes) {
 
+
+
         resultado.innerHTML = "";
 
+
+
+
+
+        // VERIFICAR RESULTADOS
+
+
+
         if (!solicitacoes || solicitacoes.length === 0) {
+
+
+
             var alerta = document.createElement("div");
+
+
+
             alerta.className = "alert alert-info";
+
+
+
             alerta.textContent = exibindoHistorico
+
                 ? "NENHUMA SOLICITAÇÃO NO HISTÓRICO."
+
                 : "NENHUMA SOLICITAÇÃO ENCONTRADA.";
 
+
+
             resultado.appendChild(alerta);
+
+
+
             return;
+
         }
 
+
+
+
+
+        // CRIAR ESTRUTURA DA TABELA
+
+
+
         var responsivo = document.createElement("div");
+
+
+
         responsivo.className = "table-responsive";
 
+
+
         var tabela = document.createElement("table");
-        tabela.className = "table table-striped table-hover align-middle";
+
+
+
+        tabela.className =
+
+            "table table-striped table-hover align-middle";
+
+
 
         var cabecalho = document.createElement("thead");
+
+
+
         var linhaCabecalho = document.createElement("tr");
 
+
+
         [
+
             "Protocolo",
+
             "Solicitante",
+
             "Local",
+
             "Tipo de Serviço",
+
             "Status",
+
             "Prioridade",
+
             "Prazo Estimado",
+
             "Ações"
+
+
+
         ].forEach(function (titulo) {
+
+
+
             var th = document.createElement("th");
+
+
+
             th.textContent = titulo;
+
+
+
             linhaCabecalho.appendChild(th);
+
+
+
         });
 
+
+
         cabecalho.appendChild(linhaCabecalho);
+
+
+
         tabela.appendChild(cabecalho);
+
+
 
         var corpo = document.createElement("tbody");
 
+
+
+
+
+        // PREENCHER SOLICITAÇÕES
+
+
+
         solicitacoes.forEach(function (solicitacao) {
+
+
 
             var linha = document.createElement("tr");
 
-           
+
+
+
+
+            // PROTOCOLO
+
+
+
             var protocolo = document.createElement("td");
 
+
+
             if (solicitacao.protocolo) {
+
+
+
                 protocolo.appendChild(
-                    criarBadge(solicitacao.protocolo, "bg-dark")
+
+
+
+                    criarBadge(
+
+                        solicitacao.protocolo,
+
+                        "bg-dark"
+
+                    )
+
                 );
+
+
+
             } else {
-                var semProtocolo = document.createElement("span");
+
+
+
+                var semProtocolo =
+
+                    document.createElement("span");
+
+
+
                 semProtocolo.className = "text-muted";
+
+
+
                 semProtocolo.textContent = "NÃO GERADO";
+
+
+
                 protocolo.appendChild(semProtocolo);
+
             }
+
+
 
             linha.appendChild(protocolo);
 
-            
-            criarCelula(linha, solicitacao.solicitante);
 
-            
-            criarCelula(linha, solicitacao.local);
 
-            
-            criarCelula(linha, solicitacao.tipoServico);
 
-            
-            var celulaStatus = document.createElement("td");
-            var status = formatarStatus(solicitacao.status);
-            celulaStatus.appendChild(criarBadge(status[0], status[1]));
+
+            // SOLICITANTE
+
+
+
+            criarCelula(
+
+                linha,
+
+                solicitacao.solicitante
+
+            );
+
+
+
+
+
+            // LOCAL
+
+
+
+            criarCelula(
+
+                linha,
+
+                solicitacao.local
+
+            );
+
+
+
+
+
+            // TIPO DE SERVIÇO
+
+
+
+            criarCelula(
+
+                linha,
+
+                solicitacao.tipoServico
+
+            );
+
+
+
+
+
+            // STATUS
+
+
+
+            var celulaStatus =
+
+                document.createElement("td");
+
+
+
+            var status =
+
+                formatarStatus(solicitacao.status);
+
+
+
+            celulaStatus.appendChild(
+
+                criarBadge(status[0], status[1])
+
+            );
+
+
+
             linha.appendChild(celulaStatus);
 
-            
-            var celulaPrioridade = document.createElement("td");
-            var prioridade = formatarPrioridade(solicitacao.prioridade);
+
+
+
+
+            // PRIORIDADE
+
+
+
+            var celulaPrioridade =
+
+                document.createElement("td");
+
+
+
+            var prioridade =
+
+                formatarPrioridade(
+
+                    solicitacao.prioridade
+
+                );
+
+
+
             celulaPrioridade.appendChild(
-                criarBadge(prioridade[0], prioridade[1])
+
+                criarBadge(
+
+                    prioridade[0],
+
+                    prioridade[1]
+
+                )
+
             );
+
+
+
             linha.appendChild(celulaPrioridade);
 
-            
-            var celulaPrazo = document.createElement("td");
 
-            if (solicitacao.prazoEstimado &&
-                solicitacao.prazoEstimado !== "NÃO DEFINIDO") {
 
-                var prazo = document.createElement("strong");
-                prazo.textContent = solicitacao.prazoEstimado;
+
+
+            // PRAZO ESTIMADO
+
+
+
+            var celulaPrazo =
+
+                document.createElement("td");
+
+
+
+            if (solicitacao.prazoEstimado
+
+                && solicitacao.prazoEstimado !== "NÃO DEFINIDO") {
+
+
+
+                var prazo =
+
+                    document.createElement("strong");
+
+
+
+                prazo.textContent =
+
+                    solicitacao.prazoEstimado;
+
+
+
                 celulaPrazo.appendChild(prazo);
+
+
 
             } else {
 
-                var semPrazo = document.createElement("span");
+
+
+                var semPrazo =
+
+                    document.createElement("span");
+
+
+
                 semPrazo.className = "text-muted";
+
+
+
                 semPrazo.textContent = "NÃO DEFINIDO";
+
+
+
                 celulaPrazo.appendChild(semPrazo);
 
             }
 
+
+
             linha.appendChild(celulaPrazo);
 
-            
-            var celulaAcoes = document.createElement("td");
-            var grupoAcoes = document.createElement("div");
-            grupoAcoes.className = "d-flex gap-1 flex-wrap";
 
-            var id = encodeURIComponent(solicitacao.id);
+
+
+
+            // AÇÕES
+
+
+
+            var celulaAcoes =
+
+                document.createElement("td");
+
+
+
+            var grupoAcoes =
+
+                document.createElement("div");
+
+
+
+            grupoAcoes.className =
+
+                "d-flex gap-1 flex-wrap";
+
+
+
+            var id =
+
+                encodeURIComponent(solicitacao.id);
+
+
+
+
+
+            // DETALHAR
+
+
 
             grupoAcoes.appendChild(
+
+
+
                 criarBotao(
+
                     "DETALHAR",
+
                     "btn-info",
+
                     "/Solicitacoes/detalhar?id=" + id
+
                 )
+
             );
 
-            if (perfil === "SOLICITANTE" &&
-                solicitacao.status === "ABERTA") {
+
+
+
+
+            // EDITAR
+
+
+
+            if (perfil === "SOLICITANTE"
+
+                && solicitacao.status === "ABERTA") {
+
+
 
                 grupoAcoes.appendChild(
+
+
+
                     criarBotao(
+
                         "EDITAR",
+
                         "btn-warning",
+
                         "/Solicitacoes/editar?id=" + id
+
                     )
+
                 );
+
             }
 
-            if (perfil === "ADMINISTRADOR" &&
-                solicitacao.status !== "FINALIZADA" &&
-                solicitacao.status !== "CANCELADA") {
+
+
+
+
+            // DEFINIR OU ALTERAR PRAZO
+
+
+
+            if (perfil === "ADMINISTRADOR"
+
+                && solicitacao.status !== "FINALIZADA"
+
+                && solicitacao.status !== "CANCELADA") {
+
+
 
                 grupoAcoes.appendChild(
+
+
+
                     criarBotao(
-                        solicitacao.prazoEstimado &&
-                        solicitacao.prazoEstimado !== "NÃO DEFINIDO"
+
+
+
+                        solicitacao.prazoEstimado
+
+                        && solicitacao.prazoEstimado !== "NÃO DEFINIDO"
+
+
+
                             ? "ALTERAR PRAZO"
+
+
+
                             : "DEFINIR PRAZO",
+
+
+
                         "btn-outline-primary",
+
+
+
                         "/Solicitacoes/definirPrazo?id=" + id
+
                     )
+
                 );
+
             }
 
-            if (perfil === "ADMINISTRADOR" &&
-                solicitacao.status === "ABERTA") {
+
+
+
+
+            // INICIAR
+
+
+
+            if (perfil === "ADMINISTRADOR"
+
+                && solicitacao.status === "ABERTA") {
+
+
 
                 grupoAcoes.appendChild(
+
+
+
                     criarBotao(
+
                         "INICIAR",
+
                         "btn-primary",
+
                         "/Solicitacoes/iniciar?id=" + id
+
                     )
+
                 );
+
             }
 
-            if (perfil === "ADMINISTRADOR" &&
-                solicitacao.status === "EM_ANDAMENTO") {
+
+
+
+
+            // FINALIZAR
+
+
+
+            if (perfil === "ADMINISTRADOR"
+
+                && solicitacao.status === "EM_ANDAMENTO") {
+
+
 
                 grupoAcoes.appendChild(
+
+
+
                     criarBotao(
+
                         "FINALIZAR",
+
                         "btn-success",
+
                         "/Solicitacoes/finalizar?id=" + id
+
                     )
+
                 );
+
             }
 
-            if ((perfil === "SOLICITANTE" ||
-                 perfil === "ADMINISTRADOR") &&
-                solicitacao.status === "ABERTA") {
+
+
+
+
+            // CANCELAR
+
+
+
+            if ((perfil === "SOLICITANTE"
+
+                || perfil === "ADMINISTRADOR")
+
+                && solicitacao.status === "ABERTA") {
+
+
 
                 grupoAcoes.appendChild(
+
+
+
                     criarBotao(
+
                         "CANCELAR",
+
                         "btn-danger",
+
                         "/Solicitacoes/cancelar?id=" + id
+
                     )
+
                 );
+
             }
+
+
 
             celulaAcoes.appendChild(grupoAcoes);
+
+
+
             linha.appendChild(celulaAcoes);
 
+
+
             corpo.appendChild(linha);
+
+
+
         });
 
+
+
         tabela.appendChild(corpo);
+
+
+
         responsivo.appendChild(tabela);
+
+
+
         resultado.appendChild(responsivo);
+
     }
+
+
+
+
+
+    // EXECUTAR PESQUISA AJAX
+
+
 
     formulario.addEventListener("submit", function (evento) {
 
+
+
         evento.preventDefault();
+
+
 
         mensagem.innerHTML = "";
 
-        var botaoPesquisar = formulario.querySelector(
-            'button[type="submit"]'
-        );
 
-        var textoOriginal = botaoPesquisar.textContent;
+
+        var botaoPesquisar =
+
+            formulario.querySelector(
+
+                'button[type="submit"]'
+
+            );
+
+
+
+        var textoOriginal =
+
+            botaoPesquisar.textContent;
+
+
 
         botaoPesquisar.disabled = true;
+
+
+
         botaoPesquisar.textContent = "PESQUISANDO...";
 
+
+
+
+
+        // OBTER DADOS DOS FILTROS
+
+
+
         var dados = new FormData(formulario);
+
+
+
         var parametros = new URLSearchParams();
 
-        parametros.append("termo", dados.get("termo") || "");
-        parametros.append("protocolo", dados.get("protocolo") || "");
-        parametros.append("statusFiltro", dados.get("statusFiltro") || "");
+
+
+
+
+        // NOME DO SOLICITANTE
+
+        // ENVIADO SOMENTE PELO ADMINISTRADOR
+
+
+
+        if (perfil === "ADMINISTRADOR") {
+
+
+
+            parametros.append(
+
+                "termo",
+
+                dados.get("termo") || ""
+
+            );
+
+        }
+
+
+
         parametros.append(
-            "prioridadeFiltro",
-            dados.get("prioridadeFiltro") || ""
-        );
-        parametros.append(
-            "tipoServicoId",
-            dados.get("tipoServicoId") || ""
-        );
-        parametros.append(
-            "exibindoHistorico",
-            exibindoHistorico ? "true" : "false"
+
+            "protocolo",
+
+            dados.get("protocolo") || ""
+
         );
 
-        var url = formulario.getAttribute("data-ajax-url") +
-            "?" + parametros.toString();
+
+
+        parametros.append(
+
+            "statusFiltro",
+
+            dados.get("statusFiltro") || ""
+
+        );
+
+
+
+        parametros.append(
+
+            "prioridadeFiltro",
+
+            dados.get("prioridadeFiltro") || ""
+
+        );
+
+
+
+        parametros.append(
+
+            "tipoServicoId",
+
+            dados.get("tipoServicoId") || ""
+
+        );
+
+
+
+        parametros.append(
+
+            "exibindoHistorico",
+
+            exibindoHistorico ? "true" : "false"
+
+        );
+
+
+
+
+
+        // MONTAR ENDEREÇO DA CONSULTA
+
+
+
+        var url =
+
+            formulario.getAttribute("data-ajax-url")
+
+            + "?"
+
+            + parametros.toString();
+
+
+
+
+
+        // REQUISIÇÃO AJAX
+
+
 
         fetch(url, {
+
+
+
             method: "GET",
+
+
+
             headers: {
+
+
+
                 "Accept": "application/json",
+
+
+
                 "X-Requested-With": "XMLHttpRequest"
+
             },
+
+
+
             credentials: "same-origin"
+
+
+
         })
+
+
+
         .then(function (resposta) {
 
+
+
             if (!resposta.ok) {
+
+
+
                 throw new Error(
-                    "Erro ao consultar as solicitações. Código: " +
-                    resposta.status
+
+
+
+                    "Erro ao consultar as solicitações. Código: "
+
+
+
+                    + resposta.status
+
                 );
+
             }
+
+
 
             return resposta.json();
 
+
+
         })
+
+
+
         .then(function (solicitacoes) {
+
+
 
             montarTabela(solicitacoes);
 
+
+
         })
+
+
+
         .catch(function (erro) {
 
-            console.error("Erro na pesquisa AJAX:", erro);
+
+
+            console.error(
+
+                "Erro na pesquisa AJAX:",
+
+                erro
+
+            );
+
+
 
             mensagem.innerHTML =
-                '<div class="alert alert-danger">' +
-                'NÃO FOI POSSÍVEL REALIZAR A PESQUISA. ' +
-                'TENTE NOVAMENTE.' +
-                '</div>';
+
+
+
+                '<div class="alert alert-danger">'
+
+
+
+                + 'NÃO FOI POSSÍVEL REALIZAR A PESQUISA. '
+
+
+
+                + 'TENTE NOVAMENTE.'
+
+
+
+                + '</div>';
+
+
 
         })
+
+
+
         .finally(function () {
 
+
+
             botaoPesquisar.disabled = false;
+
+
+
             botaoPesquisar.textContent = textoOriginal;
+
+
 
         });
 
+
+
     });
 
+
+
 });
+
+
+
 </script>

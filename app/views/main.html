@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0"
@@ -18,29 +21,138 @@
         rel="stylesheet"
         href="/public/stylesheets/main.css"
     >
+
+    <style>
+
+        /* IDENTIDADE VISUAL DO SIGE */
+
+        .navbar.navbar-sige {
+            padding: 18px 0;
+        }
+
+        .navbar-sige .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .navbar-sige .identidade-sistema {
+            width: 100%;
+            text-align: center;
+        }
+
+        .navbar-sige .navbar-brand {
+            display: block;
+            margin: 0;
+            padding: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            line-height: 1.2;
+            text-align: center;
+            color: #ffffff !important;
+        }
+
+        .navbar-sige .navbar-brand::first-letter {
+            color: var(--if-green-bright, #45b62a);
+        }
+
+        .navbar-sige .nome-completo-sistema {
+            margin: 6px 0 0;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .navbar-sige .usuario-sistema {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            width: 100%;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 576px) {
+
+            .navbar-sige .navbar-brand {
+                font-size: 2rem;
+            }
+
+            .navbar-sige .nome-completo-sistema {
+                font-size: 0.75rem;
+                padding: 0 10px;
+            }
+
+            .navbar-sige .usuario-sistema {
+                justify-content: center;
+                text-align: center;
+            }
+
+        }
+
+    </style>
+
 </head>
 
 <body>
 
-    <nav class="navbar navbar-expand-lg bg-dark navbar-dark">
+    <!-- CABEÇALHO DO SIGE -->
+
+    <nav class="navbar navbar-expand-lg bg-dark navbar-dark navbar-sige">
 
         <div class="container">
 
-            <a
-                class="navbar-brand"
-                href="@{Solicitacoes.listar}"
-            >
-                COSGEM
-            </a>
+            <!-- IDENTIFICAÇÃO DO SISTEMA -->
+
+            <div class="identidade-sistema">
+
+                #{if session['usuarioLogado']}
+
+                    <a
+                        class="navbar-brand"
+                        href="@{Solicitacoes.listar}"
+                    >
+                        SIGE
+                    </a>
+
+                #{/if}
+
+                #{else}
+
+                    <a
+                        class="navbar-brand"
+                        href="@{Logins.form}"
+                    >
+                        SIGE
+                    </a>
+
+                #{/else}
+
+                <p class="nome-completo-sistema">
+
+                    SISTEMA DE GERENCIAMENTO DE SERVIÇOS GERAIS ESCOLARES
+
+                </p>
+
+            </div>
+
+            <!-- USUÁRIO AUTENTICADO -->
 
             #{if session['usuarioLogado'] && _action != 'Logins.form'}
 
-                <div class="d-flex align-items-center">
+                <div class="usuario-sistema">
 
-                    <span class="text-white me-3">
+                    <span class="text-white">
 
-                        #{if session['perfilUsuario'] == 'SOLICITANTE'
-                            && session['nomeUsuario']}
+                        #{if session['perfilUsuario'] == 'SOLICITANTE' && session['nomeUsuario']}
 
                             ${session['nomeUsuario'].toUpperCase()} |
 
@@ -65,29 +177,46 @@
 
     </nav>
 
+    <!-- CONTEÚDO PRINCIPAL -->
 
     <main class="container mt-4">
 
+        <!-- MENSAGEM DE SUCESSO -->
+
         #{if flash.success}
+
             <div class="alert alert-success">
+
                 ${flash.success}
+
             </div>
+
         #{/if}
 
+        <!-- MENSAGEM DE ERRO -->
+
         #{if flash.error}
+
             <div class="alert alert-danger">
+
                 ${flash.error}
+
             </div>
+
         #{/if}
+
+        <!-- CONTEÚDO DAS PÁGINAS -->
 
         #{doLayout /}
 
     </main>
 
+    <!-- BOOTSTRAP -->
 
     <script
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
     ></script>
 
 </body>
+
 </html>

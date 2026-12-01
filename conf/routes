@@ -3,24 +3,24 @@
 # ~~~~
 
 # Página inicial
-GET     /                         Application.index
+GET     /                               Application.index
 
 # Favicon
-GET     /favicon.ico              404
+GET     /favicon.ico                    404
 
 # Pesquisa AJAX de solicitações
-GET     /solicitacoes/buscarAjax   Solicitacoes.buscarAjax
+GET     /solicitacoes/buscarAjax         Solicitacoes.buscarAjax
 
-# Recursos estáticos
-GET     /public/                  staticDir:public
+# Arquivos estáticos
+GET     /public/                        staticDir:public
 
 # Login
-GET     /login                    Logins.form
-POST    /login                    Logins.logar
+GET     /login                          Logins.form
+POST    /login                          Logins.logar
 
-# Cadastro de alunos
-GET     /cadastro                 Cadastros.form
-POST    /cadastro                 Cadastros.salvar
+# Cadastro
+GET     /cadastro                       Cadastros.form
+POST    /cadastro                       Cadastros.salvar
 
-# Demais rotas
-*       /{controller}/{action}    {controller}.{action}
+# Rota genérica
+*       /{controller}/{action}          {controller}.{action}

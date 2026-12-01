@@ -1,4 +1,5 @@
 
+
 package controllers;
 
 import java.util.List;
@@ -32,7 +33,6 @@ public class Solicitacoes extends Controller {
     public static void form() {
 
         if (!Seguranca.temPerfil("SOLICITANTE")) {
-
             listarSemFiltros();
             return;
         }
@@ -45,38 +45,31 @@ public class Solicitacoes extends Controller {
         render(solicitacao, tiposServicos);
     }
 
-
     // CONTROLE DE ACESSO À SOLICITAÇÃO
 
     private static boolean podeAcessar(
             Solicitacao solicitacao) {
 
         if (solicitacao == null) {
-
             return false;
         }
 
         if (Seguranca.temPerfil("ADMINISTRADOR")) {
-
             return true;
         }
 
-        String matricula = session.get("usuarioLogado");
+        String email = session.get("usuarioLogado");
 
         return Seguranca.temPerfil("SOLICITANTE")
-            && matricula != null
-            && matricula.equals(
-                solicitacao.matriculaSolicitante
-            );
+            && email != null
+            && email.equals(solicitacao.emailSolicitante);
     }
-
 
     // EDIÇÃO DE SOLICITAÇÃO
 
     public static void editar(Long id) {
 
         if (!Seguranca.temPerfil("SOLICITANTE")) {
-
             listarSemFiltros();
             return;
         }
@@ -114,7 +107,6 @@ public class Solicitacoes extends Controller {
         );
     }
 
-
     // LISTAGEM DE SOLICITAÇÕES
 
     public static void listar(
@@ -125,6 +117,12 @@ public class Solicitacoes extends Controller {
             Long tipoServicoId) {
 
         String perfil = session.get("perfilUsuario");
+
+        // FILTRO POR NOME EXCLUSIVO DO ADMINISTRADOR
+
+        if (!Seguranca.temPerfil("ADMINISTRADOR")) {
+            termo = null;
+        }
 
         boolean apenasAtivas =
             !"SOLICITANTE".equals(perfil);
@@ -177,7 +175,6 @@ public class Solicitacoes extends Controller {
         );
     }
 
-
     // HISTÓRICO DE SOLICITAÇÕES
 
     public static void historico(
@@ -186,6 +183,12 @@ public class Solicitacoes extends Controller {
             String statusFiltro,
             String prioridadeFiltro,
             Long tipoServicoId) {
+
+        // FILTRO POR NOME EXCLUSIVO DO ADMINISTRADOR
+
+        if (!Seguranca.temPerfil("ADMINISTRADOR")) {
+            termo = null;
+        }
 
         List<Solicitacao> solicitacoes =
             pesquisarSolicitacoes(
@@ -235,7 +238,6 @@ public class Solicitacoes extends Controller {
         );
     }
 
-
     // PESQUISA AJAX
 
     public static void buscarAjax(
@@ -247,6 +249,12 @@ public class Solicitacoes extends Controller {
             boolean exibindoHistorico) {
 
         String perfil = session.get("perfilUsuario");
+
+        // FILTRO POR NOME EXCLUSIVO DO ADMINISTRADOR
+
+        if (!Seguranca.temPerfil("ADMINISTRADOR")) {
+            termo = null;
+        }
 
         boolean apenasAtivas =
             !exibindoHistorico
@@ -318,7 +326,6 @@ public class Solicitacoes extends Controller {
         renderJSON(resultado);
     }
 
-
     // PESQUISA COM FILTROS E CONTROLE DE PROPRIEDADE
 
     private static List<Solicitacao> pesquisarSolicitacoes(
@@ -336,16 +343,15 @@ public class Solicitacoes extends Controller {
         List<Object> parametros =
             new ArrayList<Object>();
 
-
-        // RESTRIÇÃO POR MATRÍCULA
+        // RESTRIÇÃO POR E-MAIL INSTITUCIONAL
 
         if (Seguranca.temPerfil("SOLICITANTE")) {
 
-            String matricula =
+            String email =
                 session.get("usuarioLogado");
 
-            if (matricula == null
-                    || matricula.trim().isEmpty()) {
+            if (email == null
+                    || email.trim().isEmpty()) {
 
                 return new ArrayList<Solicitacao>();
             }
@@ -353,16 +359,15 @@ public class Solicitacoes extends Controller {
             int posicao = parametros.size() + 1;
 
             consulta.append(
-                " and matriculaSolicitante = ?" + posicao
+                " and emailSolicitante = ?" + posicao
             );
 
-            parametros.add(matricula);
+            parametros.add(email);
 
         } else if (!Seguranca.temPerfil("ADMINISTRADOR")) {
 
             return new ArrayList<Solicitacao>();
         }
-
 
         // FILTRO DE SOLICITAÇÕES ENCERRADAS
 
@@ -401,10 +406,12 @@ public class Solicitacoes extends Controller {
             parametros.add(Status.EM_ANDAMENTO);
         }
 
-
         // FILTRO POR SOLICITANTE
+        // EXCLUSIVO DO ADMINISTRADOR
 
-        if (termo != null && !termo.trim().isEmpty()) {
+        if (Seguranca.temPerfil("ADMINISTRADOR")
+                && termo != null
+                && !termo.trim().isEmpty()) {
 
             int posicao = parametros.size() + 1;
 
@@ -417,7 +424,6 @@ public class Solicitacoes extends Controller {
                     .toLowerCase(Locale.ROOT) + "%"
             );
         }
-
 
         // FILTRO POR PROTOCOLO
 
@@ -435,7 +441,6 @@ public class Solicitacoes extends Controller {
                     .toLowerCase(Locale.ROOT) + "%"
             );
         }
-
 
         // FILTRO POR STATUS
 
@@ -460,7 +465,6 @@ public class Solicitacoes extends Controller {
                 return new ArrayList<Solicitacao>();
             }
         }
-
 
         // FILTRO POR PRIORIDADE
 
@@ -488,7 +492,6 @@ public class Solicitacoes extends Controller {
             }
         }
 
-
         // FILTRO POR TIPO DE SERVIÇO
 
         if (tipoServicoId != null) {
@@ -510,14 +513,12 @@ public class Solicitacoes extends Controller {
         ).fetch();
     }
 
-
     // LISTAGEM SEM FILTROS
 
     private static void listarSemFiltros() {
 
         listar(null, null, null, null, null);
     }
-
 
     // DETALHAMENTO DA SOLICITAÇÃO
 
@@ -549,7 +550,6 @@ public class Solicitacoes extends Controller {
         );
     }
 
-
     // CADASTRO E EDIÇÃO DE SOLICITAÇÕES
 
     public static void salvar(
@@ -573,13 +573,12 @@ public class Solicitacoes extends Controller {
 
         checkAuthenticity();
 
-
         // IDENTIFICAÇÃO DO ALUNO AUTENTICADO
 
-        String matricula = session.get("usuarioLogado");
+        String email = session.get("usuarioLogado");
 
         Pessoa aluno = Pessoa.find(
-            "matricula", matricula
+            "email", email
         ).first();
 
         if (aluno == null
@@ -596,7 +595,6 @@ public class Solicitacoes extends Controller {
             Logins.form();
             return;
         }
-
 
         // VERIFICAÇÃO DA PROPRIEDADE NA EDIÇÃO
 
@@ -627,7 +625,6 @@ public class Solicitacoes extends Controller {
             }
         }
 
-
         // PREPARAÇÃO DOS DADOS
 
         Solicitacao solicitacao = new Solicitacao();
@@ -636,8 +633,7 @@ public class Solicitacoes extends Controller {
 
         solicitacao.solicitante = aluno.nome.trim();
 
-        solicitacao.matriculaSolicitante =
-            aluno.matricula;
+        solicitacao.emailSolicitante = aluno.email;
 
         solicitacao.local =
             local == null ? "" : local.trim();
@@ -651,7 +647,6 @@ public class Solicitacoes extends Controller {
                 : prioridade;
 
         solicitacao.status = Status.ABERTA;
-
 
         // VALIDAÇÃO DO LOCAL
 
@@ -670,7 +665,6 @@ public class Solicitacoes extends Controller {
             );
         }
 
-
         // VALIDAÇÃO DA DESCRIÇÃO
 
         if (solicitacao.descricao.length() < 5) {
@@ -687,7 +681,6 @@ public class Solicitacoes extends Controller {
                 "A DESCRIÇÃO NÃO PODE ULTRAPASSAR 5000 CARACTERES!"
             );
         }
-
 
         // VALIDAÇÃO DO TIPO DE SERVIÇO
 
@@ -709,7 +702,6 @@ public class Solicitacoes extends Controller {
 
         solicitacao.tipoServico = tipoValido;
 
-
         // VERIFICAÇÃO DOS ERROS
 
         if (validation.hasErrors()) {
@@ -725,7 +717,6 @@ public class Solicitacoes extends Controller {
 
             return;
         }
-
 
         // SALVAR ALTERAÇÕES
 
@@ -756,7 +747,6 @@ public class Solicitacoes extends Controller {
             listarSemFiltros();
             return;
         }
-
 
         // SALVAR NOVA SOLICITAÇÃO
 
@@ -790,7 +780,6 @@ public class Solicitacoes extends Controller {
 
         listarSemFiltros();
     }
-
 
     // INICIAR ATENDIMENTO
 
@@ -833,7 +822,6 @@ public class Solicitacoes extends Controller {
         listarSemFiltros();
     }
 
-
     // FORMULÁRIO DE FINALIZAÇÃO
 
     @Administrador
@@ -873,7 +861,6 @@ public class Solicitacoes extends Controller {
             solicitacao
         );
     }
-
 
     // SALVAR CONCLUSÃO DO ATENDIMENTO
 
@@ -975,7 +962,6 @@ public class Solicitacoes extends Controller {
         listarSemFiltros();
     }
 
-
     // CANCELAR SOLICITAÇÃO
 
     public static void cancelar(Long id) {
@@ -1030,7 +1016,6 @@ public class Solicitacoes extends Controller {
         listarSemFiltros();
     }
 
-
     // FORMULÁRIO DE DEFINIÇÃO DE PRAZO
 
     @Administrador
@@ -1071,7 +1056,6 @@ public class Solicitacoes extends Controller {
             solicitacao
         );
     }
-
 
     // SALVAR PRAZO ESTIMADO
 
@@ -1173,11 +1157,11 @@ public class Solicitacoes extends Controller {
             flash.error("DATA INVÁLIDA!");
 
             definirPrazo(id);
+
         }
     }
 
-
-    // GERAR PROTOCOLO
+    // GERAR PROTOCOLO SIGE
 
     private static String gerarProtocolo(Long id) {
 
@@ -1186,12 +1170,11 @@ public class Solicitacoes extends Controller {
 
         return String.format(
             Locale.ROOT,
-            "COSGEM-%d-%04d",
+            "SIGE-%d-%04d",
             ano,
             id
         );
     }
-
 
     // REGISTRAR EVENTOS NA LINHA DO TEMPO
 

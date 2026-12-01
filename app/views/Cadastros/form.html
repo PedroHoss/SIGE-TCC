@@ -1,6 +1,7 @@
 #{extends 'main.html' /}
 
-#{set title:'Cadastro - COSGEM' /}
+#{set title:'Cadastro - SIGE' /}
+
 
 <div class="row justify-content-center">
 
@@ -11,31 +12,38 @@
             <div class="card-body">
 
                 <h1 class="card-title text-center mb-4">
+
                     CADASTRO DE ALUNO
+
                 </h1>
+
 
                 <form
                     action="@{Cadastros.salvar}"
-                    method="post"
-                    id="formCadastro"
+                    method="POST"
+                    id="cadastro"
                     novalidate
                 >
 
                     #{authenticityToken /}
 
+
+                    <!-- NOME COMPLETO -->
+
                     <div class="mb-3">
 
                         <label for="nome" class="form-label">
+
                             Nome completo:
+
                         </label>
 
                         <input
                             type="text"
                             id="nome"
                             name="nome"
-                            value="${nome ?: ''}"
-                            class="form-control"
-                            placeholder="Digite seu nome completo"
+                            class="form-control #{ifError 'nome'}is-invalid#{/ifError}"
+                            value="${nome}"
                             minlength="3"
                             maxlength="150"
                             required
@@ -43,89 +51,95 @@
 
                         #{ifError 'nome'}
 
-                            <div class="text-danger mt-1">
+                            <div class="invalid-feedback">
+
                                 #{error 'nome' /}
+
                             </div>
 
                         #{/ifError}
 
                     </div>
 
+
+                    <!-- E-MAIL INSTITUCIONAL -->
+
                     <div class="mb-3">
 
-                        <label for="matricula" class="form-label">
-                            Matrícula:
+                        <label for="email" class="form-label">
+
+                            E-mail institucional:
+
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="form-control #{ifError 'email'}is-invalid#{/ifError}"
+                            value="${email}"
+                            placeholder="aluno@escolar.edu.br"
+                            maxlength="150"
+                            autocomplete="email"
+                            required
+                        >
+
+                        #{ifError 'email'}
+
+                            <div class="invalid-feedback">
+
+                                #{error 'email' /}
+
+                            </div>
+
+                        #{/ifError}
+
+                    </div>
+
+
+                    <!-- CPF -->
+
+                    <div class="mb-3">
+
+                        <label for="cpf" class="form-label">
+
+                            CPF:
+
                         </label>
 
                         <input
                             type="text"
-                            id="matricula"
-                            name="matricula"
-                            value="${matricula ?: ''}"
-                            class="form-control"
-                            placeholder="Digite os 14 dígitos"
+                            id="cpf"
+                            name="cpf"
+                            class="form-control #{ifError 'cpf'}is-invalid#{/ifError}"
+                            value="${cpf}"
                             inputmode="numeric"
-                            pattern="[0-9]{14}"
                             maxlength="14"
+                            placeholder="000.000.000-00"
                             required
                         >
 
-                        #{ifError 'matricula'}
+                        #{ifError 'cpf'}
 
-                            <div class="text-danger mt-1">
-                                #{error 'matricula' /}
+                            <div class="invalid-feedback">
+
+                                #{error 'cpf' /}
+
                             </div>
 
                         #{/ifError}
 
                     </div>
 
-                    <div class="mb-3">
 
-                        <label for="curso" class="form-label">
-                            Curso:
-                        </label>
-
-                        <select
-                            id="curso"
-                            name="curso"
-                            class="form-select"
-                            required
-                        >
-
-                            <option value="">
-                                Selecione seu curso
-                            </option>
-
-                            #{list items:cursos, as:'itemCurso'}
-
-                                <option
-                                    value="${itemCurso}"
-                                    #{if curso == itemCurso}
-                                        selected
-                                    #{/if}
-                                >
-                                    ${itemCurso}
-                                </option>
-
-                            #{/list}
-
-                        </select>
-
-                        #{ifError 'curso'}
-
-                            <div class="text-danger mt-1">
-                                #{error 'curso' /}
-                            </div>
-
-                        #{/ifError}
-
-                    </div>
+                    <!-- CEP -->
 
                     <div class="mb-3">
 
                         <label for="cep" class="form-label">
+
                             CEP:
+
                         </label>
 
                         <div class="input-group">
@@ -134,11 +148,12 @@
                                 type="text"
                                 id="cep"
                                 name="cep"
-                                value="${cep ?: ''}"
-                                class="form-control"
-                                placeholder="00000-000"
+                                class="form-control #{ifError 'cep'}is-invalid#{/ifError}"
+                                value="${cep}"
                                 inputmode="numeric"
                                 maxlength="9"
+                                placeholder="00000-000"
+                                autocomplete="postal-code"
                                 required
                             >
 
@@ -147,8 +162,20 @@
                                 id="consultarCep"
                                 class="btn btn-primary"
                             >
+
                                 CONSULTAR CEP
+
                             </button>
+
+                            #{ifError 'cep'}
+
+                                <div class="invalid-feedback">
+
+                                    #{error 'cep' /}
+
+                                </div>
+
+                            #{/ifError}
 
                         </div>
 
@@ -159,68 +186,96 @@
                             aria-live="polite"
                         ></div>
 
-                        #{ifError 'cep'}
-
-                            <div class="text-danger mt-1">
-                                #{error 'cep' /}
-                            </div>
-
-                        #{/ifError}
-
                     </div>
+
+
+                    <!-- CIDADE E UF -->
 
                     <div class="row">
 
                         <div class="col-md-9 mb-3">
 
                             <label for="cidade" class="form-label">
+
                                 Cidade:
+
                             </label>
 
                             <input
                                 type="text"
                                 id="cidade"
                                 name="cidade"
-                                value="${cidade ?: ''}"
-                                class="form-control"
-                                placeholder="Preenchimento automático"
+                                class="form-control #{ifError 'cidade'}is-invalid#{/ifError}"
+                                value="${cidade}"
+                                maxlength="150"
+                                placeholder="Cidade"
                                 readonly
+                                required
                             >
 
+                            #{ifError 'cidade'}
+
+                                <div class="invalid-feedback">
+
+                                    #{error 'cidade' /}
+
+                                </div>
+
+                            #{/ifError}
+
                         </div>
+
 
                         <div class="col-md-3 mb-3">
 
                             <label for="uf" class="form-label">
+
                                 UF:
+
                             </label>
 
                             <input
                                 type="text"
                                 id="uf"
                                 name="uf"
-                                value="${uf ?: ''}"
-                                class="form-control"
+                                class="form-control #{ifError 'uf'}is-invalid#{/ifError}"
+                                value="${uf}"
+                                maxlength="2"
                                 placeholder="UF"
                                 readonly
+                                required
                             >
+
+                            #{ifError 'uf'}
+
+                                <div class="invalid-feedback">
+
+                                    #{error 'uf' /}
+
+                                </div>
+
+                            #{/ifError}
 
                         </div>
 
                     </div>
 
+
+                    <!-- SENHA -->
+
                     <div class="mb-3">
 
                         <label for="senha" class="form-label">
+
                             Senha:
+
                         </label>
 
                         <input
                             type="password"
                             id="senha"
                             name="senha"
-                            class="form-control"
-                            placeholder="Crie sua senha"
+                            class="form-control #{ifError 'senha'}is-invalid#{/ifError}"
                             minlength="6"
                             maxlength="128"
                             autocomplete="new-password"
@@ -229,26 +284,32 @@
 
                         #{ifError 'senha'}
 
-                            <div class="text-danger mt-1">
+                            <div class="invalid-feedback">
+
                                 #{error 'senha' /}
+
                             </div>
 
                         #{/ifError}
 
                     </div>
 
+
+                    <!-- CONFIRMAÇÃO DA SENHA -->
+
                     <div class="mb-3">
 
                         <label for="confirmacao" class="form-label">
+
                             Confirmar senha:
+
                         </label>
 
                         <input
                             type="password"
                             id="confirmacao"
                             name="confirmacao"
-                            class="form-control"
-                            placeholder="Confirme sua senha"
+                            class="form-control #{ifError 'confirmacao'}is-invalid#{/ifError}"
                             minlength="6"
                             maxlength="128"
                             autocomplete="new-password"
@@ -257,33 +318,44 @@
 
                         #{ifError 'confirmacao'}
 
-                            <div class="text-danger mt-1">
+                            <div class="invalid-feedback">
+
                                 #{error 'confirmacao' /}
+
                             </div>
 
                         #{/ifError}
 
                     </div>
 
+
+                    <!-- BOTÃO DE CADASTRO -->
+
                     <div class="d-grid">
 
                         <button
                             type="submit"
+                            id="botaoCadastro"
                             class="btn btn-primary"
                         >
+
                             REALIZAR CADASTRO
+
                         </button>
 
                     </div>
 
                 </form>
 
-                <p class="text-center mt-3 mb-0">
+
+                <p class="text-center mt-3">
 
                     Já possui cadastro ou é administrador?
 
                     <a href="@{Logins.form}">
+
                         Entrar
+
                     </a>
 
                 </p>
@@ -296,103 +368,284 @@
 
 </div>
 
+
 <script>
 
-    document.addEventListener("DOMContentLoaded", function () {
-
-        const form = document.getElementById("formCadastro");
-
-        const matricula = document.getElementById("matricula");
-
-        const cep = document.getElementById("cep");
-
-        const cidade = document.getElementById("cidade");
-
-        const uf = document.getElementById("uf");
-
-        const botao = document.getElementById("consultarCep");
-
-        const mensagemCep = document.getElementById("mensagemCep");
-
-        let cepConsultado = "";
-
-        let versaoCep = 0;
+(function () {
 
 
-        function formatarCep(valor) {
+    // ELEMENTOS DO FORMULÁRIO
 
-            valor = valor.replace(/\D/g, "").slice(0, 8);
+    const formulario =
+        document.getElementById("cadastro");
 
-            if (valor.length > 5) {
+    const cpf =
+        document.getElementById("cpf");
 
-                valor = valor.substring(0, 5)
-                    + "-"
-                    + valor.substring(5);
+    const cep =
+        document.getElementById("cep");
+
+    const cidade =
+        document.getElementById("cidade");
+
+    const uf =
+        document.getElementById("uf");
+
+    const mensagemCep =
+        document.getElementById("mensagemCep");
+
+    const botaoConsulta =
+        document.getElementById("consultarCep");
+
+    const botaoCadastro =
+        document.getElementById("botaoCadastro");
+
+
+    let consultaAtual = 0;
+
+    let cepConsultado = "";
+
+    let preenchimentoManual = false;
+
+    let consultando = false;
+
+    let controlador = null;
+
+
+    // MÁSCARA DO CPF
+
+    function formatarCPF(valor) {
+
+        valor = valor.replace(/\D/g, "").slice(0, 11);
+
+        valor = valor.replace(
+            /(\d{3})(\d)/,
+            "$1.$2"
+        );
+
+        valor = valor.replace(
+            /(\d{3})(\d)/,
+            "$1.$2"
+        );
+
+        valor = valor.replace(
+            /(\d{3})(\d{1,2})$/,
+            "$1-$2"
+        );
+
+        return valor;
+    }
+
+
+    // MÁSCARA DO CEP
+
+    function formatarCEP(valor) {
+
+        return valor
+            .replace(/\D/g, "")
+            .slice(0, 8)
+            .replace(/(\d{5})(\d)/, "$1-$2");
+    }
+
+
+    // APLICAR MÁSCARA DO CPF
+
+    cpf.addEventListener("input", function () {
+
+        cpf.value = formatarCPF(cpf.value);
+
+    });
+
+
+    // FORMATAR UF
+
+    uf.addEventListener("input", function () {
+
+        uf.value = uf.value
+            .replace(/[^a-zA-Z]/g, "")
+            .toUpperCase()
+            .slice(0, 2);
+
+    });
+
+
+    // OBTER CEP SEM MÁSCARA
+
+    function obterCEP() {
+
+        return cep.value.replace(/\D/g, "");
+    }
+
+
+    // EXIBIR MENSAGEM DA CONSULTA
+
+    function exibirMensagem(texto, classe) {
+
+        mensagemCep.textContent = texto;
+
+        mensagemCep.className =
+            "form-text " + classe;
+    }
+
+
+    // CONTROLAR BOTÕES DURANTE A CONSULTA
+
+    function definirConsultando(valor) {
+
+        consultando = valor;
+
+        botaoConsulta.disabled = valor;
+
+        botaoCadastro.disabled = valor;
+
+        botaoConsulta.textContent = valor
+            ? "CONSULTANDO..."
+            : "CONSULTAR CEP";
+    }
+
+
+    // LIMPAR ENDEREÇO
+
+    function limparEndereco() {
+
+        cidade.value = "";
+
+        uf.value = "";
+
+        cidade.readOnly = true;
+
+        uf.readOnly = true;
+
+        cepConsultado = "";
+
+        preenchimentoManual = false;
+
+        cep.classList.remove("is-valid");
+
+        cep.classList.remove("is-invalid");
+    }
+
+
+    // CONSULTAR CEP UTILIZANDO AJAX E VIACEP
+
+    async function consultarCEP() {
+
+        const numeroCEP = obterCEP();
+
+        const identificador = ++consultaAtual;
+
+
+        // CANCELAR CONSULTA ANTERIOR
+
+        if (controlador) {
+
+            controlador.abort();
+
+            controlador = null;
+        }
+
+
+        // VALIDAR FORMATO DO CEP
+
+        if (!/^[0-9]{8}$/.test(numeroCEP)) {
+
+            limparEndereco();
+
+            definirConsultando(false);
+
+            cep.classList.add("is-invalid");
+
+            exibirMensagem(
+                "INFORME UM CEP COM 8 DÍGITOS!",
+                "text-danger"
+            );
+
+            return;
+        }
+
+
+        // PREPARAR CONSULTA
+
+        limparEndereco();
+
+        definirConsultando(true);
+
+        exibirMensagem(
+            "CONSULTANDO CEP...",
+            "text-primary"
+        );
+
+
+        // CONTROLAR TEMPO DA REQUISIÇÃO
+
+        const controle = new AbortController();
+
+        controlador = controle;
+
+        const limite = setTimeout(function () {
+
+            controle.abort();
+
+        }, 10000);
+
+
+        try {
+
+
+            // REQUISIÇÃO AJAX HTTP GET
+
+            const resposta = await fetch(
+
+                "https://viacep.com.br/ws/"
+                + numeroCEP
+                + "/json/",
+
+                {
+                    method: "GET",
+
+                    headers: {
+                        "Accept": "application/json"
+                    },
+
+                    signal: controle.signal
+                }
+
+            );
+
+
+            // VERIFICAR RESPOSTA HTTP
+
+            if (!resposta.ok) {
+
+                throw new Error(
+                    "Erro HTTP: " + resposta.status
+                );
             }
 
-            return valor;
-        }
+
+            // CONVERTER RESPOSTA JSON
+
+            const dados = await resposta.json();
 
 
-        cep.value = formatarCep(cep.value);
+            // IGNORAR RESPOSTAS ANTIGAS
+
+            if (identificador !== consultaAtual
+                    || obterCEP() !== numeroCEP) {
+
+                return;
+            }
 
 
-        if (cidade.value !== "" && uf.value !== "") {
+            // VERIFICAR CEP INEXISTENTE
 
-            cepConsultado = cep.value.replace(/\D/g, "");
-        }
+            if (dados.erro === true
+                    || dados.erro === "true") {
 
-
-        matricula.addEventListener("input", function () {
-
-            matricula.value = matricula.value.replace(/\D/g, "");
-
-        });
-
-
-        cep.addEventListener("input", function () {
-
-            cep.value = formatarCep(cep.value);
-
-            versaoCep++;
-
-            cepConsultado = "";
-
-            cidade.value = "";
-
-            uf.value = "";
-
-            mensagemCep.textContent = "";
-
-        });
-
-
-        function exibirMensagem(texto, classe) {
-
-            mensagemCep.className = "form-text " + classe;
-
-            mensagemCep.textContent = texto;
-
-        }
-
-
-        botao.addEventListener("click", async function () {
-
-            const valorCep = cep.value.replace(/\D/g, "");
-
-            const versaoConsulta = ++versaoCep;
-
-            cepConsultado = "";
-
-            cidade.value = "";
-
-            uf.value = "";
-
-
-            if (!/^[0-9]{8}$/.test(valorCep)) {
+                cep.classList.add("is-invalid");
 
                 exibirMensagem(
-                    "Informe um CEP válido com 8 dígitos.",
+                    "CEP NÃO ENCONTRADO!",
                     "text-danger"
                 );
 
@@ -400,114 +653,249 @@
             }
 
 
-            botao.disabled = true;
+            // VERIFICAR DADOS RECEBIDOS
 
-            botao.textContent = "CONSULTANDO...";
+            if (!dados.localidade || !dados.uf) {
+
+                throw new Error(
+                    "Resposta incompleta do ViaCEP."
+                );
+            }
+
+
+            // PREENCHER CIDADE E UF AUTOMATICAMENTE
+
+            cidade.value = dados.localidade;
+
+            uf.value = dados.uf;
+
+            cidade.readOnly = true;
+
+            uf.readOnly = true;
+
+            cepConsultado = numeroCEP;
+
+            preenchimentoManual = false;
+
+
+            // ATUALIZAR VALIDAÇÃO VISUAL
+
+            cep.classList.remove("is-invalid");
+
+            cep.classList.add("is-valid");
+
+            cidade.classList.remove("is-invalid");
+
+            uf.classList.remove("is-invalid");
+
+
+            // MENSAGEM DE SUCESSO
 
             exibirMensagem(
-                "Consultando o ViaCEP...",
-                "text-muted"
+                "CEP LOCALIZADO COM SUCESSO!",
+                "text-success"
             );
 
 
-            const controle = new AbortController();
-
-            const limite = setTimeout(function () {
-
-                controle.abort();
-
-            }, 10000);
+        } catch (erro) {
 
 
-            try {
+            // IGNORAR CONSULTAS CANCELADAS
 
-                const resposta = await fetch(
-                    "https://viacep.com.br/ws/"
-                    + valorCep
-                    + "/json/",
-                    {
-                        method: "GET",
-                        signal: controle.signal
-                    }
-                );
+            if (identificador !== consultaAtual) {
 
-
-                if (!resposta.ok) {
-
-                    throw new Error("Erro na consulta.");
-                }
-
-
-                const dados = await resposta.json();
-
-
-                if (versaoConsulta !== versaoCep) {
-
-                    return;
-                }
-
-
-                if (dados.erro || !dados.localidade || !dados.uf) {
-
-                    exibirMensagem(
-                        "CEP não encontrado.",
-                        "text-danger"
-                    );
-
-                    return;
-                }
-
-
-                cidade.value = dados.localidade;
-
-                uf.value = dados.uf;
-
-                cepConsultado = valorCep;
-
-
-                exibirMensagem(
-                    "CEP localizado com sucesso!",
-                    "text-success"
-                );
-
-
-            } catch (erro) {
-
-                if (versaoConsulta === versaoCep) {
-
-                    exibirMensagem(
-                        "Não foi possível consultar o ViaCEP. "
-                        + "Tente novamente.",
-                        "text-danger"
-                    );
-                }
-
-            } finally {
-
-                clearTimeout(limite);
-
-                botao.disabled = false;
-
-                botao.textContent = "CONSULTAR CEP";
-
+                return;
             }
 
-        });
+
+            // PERMITIR PREENCHIMENTO MANUAL
+
+            cidade.readOnly = false;
+
+            uf.readOnly = false;
+
+            preenchimentoManual = true;
+
+            cepConsultado = "";
 
 
-        form.addEventListener("submit", function () {
+            exibirMensagem(
+                "VIACEP INDISPONÍVEL. "
+                + "PREENCHA A CIDADE E A UF MANUALMENTE.",
+                "text-warning"
+            );
 
-            const valorCep = cep.value.replace(/\D/g, "");
 
-            if (cepConsultado !== valorCep) {
+            console.error(
+                "Erro na consulta ao ViaCEP:",
+                erro
+            );
 
-                cidade.value = "";
 
-                uf.value = "";
+        } finally {
+
+            clearTimeout(limite);
+
+            if (identificador === consultaAtual) {
+
+                definirConsultando(false);
+
+                controlador = null;
             }
 
-        });
+        }
+
+    }
+
+
+    // CONSULTAR AUTOMATICAMENTE AO DIGITAR O CEP
+
+    cep.addEventListener("input", function () {
+
+        consultaAtual++;
+
+        if (controlador) {
+
+            controlador.abort();
+
+            controlador = null;
+        }
+
+        cep.value = formatarCEP(cep.value);
+
+        limparEndereco();
+
+        definirConsultando(false);
+
+        exibirMensagem("", "");
+
+
+        if (obterCEP().length === 8) {
+
+            consultarCEP();
+        }
 
     });
+
+
+    // CONSULTAR PELO BOTÃO
+
+    botaoConsulta.addEventListener("click", function () {
+
+        consultarCEP();
+
+    });
+
+
+    // VALIDAR ENVIO DO FORMULÁRIO
+
+    formulario.addEventListener("submit", function (evento) {
+
+
+        // AGUARDAR CONCLUSÃO DA CONSULTA
+
+        if (consultando) {
+
+            evento.preventDefault();
+
+            return;
+        }
+
+
+        // VALIDAR FORMATO DO CEP
+
+        if (!/^[0-9]{8}$/.test(obterCEP())) {
+
+            evento.preventDefault();
+
+            cep.classList.add("is-invalid");
+
+            exibirMensagem(
+                "INFORME UM CEP VÁLIDO!",
+                "text-danger"
+            );
+
+            cep.focus();
+
+            return;
+        }
+
+
+        // VERIFICAR RESULTADO DA CONSULTA
+
+        if (!preenchimentoManual
+                && cepConsultado !== obterCEP()) {
+
+            evento.preventDefault();
+
+            exibirMensagem(
+                "CONSULTE UM CEP VÁLIDO ANTES DE CADASTRAR!",
+                "text-danger"
+            );
+
+            cep.focus();
+
+            return;
+        }
+
+
+        // VALIDAR CIDADE
+
+        if (cidade.value.trim().length < 2) {
+
+            evento.preventDefault();
+
+            cidade.classList.add("is-invalid");
+
+            exibirMensagem(
+                "INFORME UMA CIDADE VÁLIDA!",
+                "text-danger"
+            );
+
+            cidade.focus();
+
+            return;
+        }
+
+
+        // VALIDAR UF
+
+        const estados =
+            /^(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/;
+
+        if (!estados.test(uf.value)) {
+
+            evento.preventDefault();
+
+            uf.classList.add("is-invalid");
+
+            exibirMensagem(
+                "INFORME UMA UF VÁLIDA!",
+                "text-danger"
+            );
+
+            uf.focus();
+
+            return;
+        }
+
+    });
+
+
+    // RESTAURAR MÁSCARAS APÓS ERROS
+
+    cpf.value = formatarCPF(cpf.value);
+
+    cep.value = formatarCEP(cep.value);
+
+
+    // RESTAURAR CONSULTA APÓS ERROS DE CADASTRO
+
+    if (obterCEP().length === 8) {
+
+        consultarCEP();
+    }
+
+})();
 
 </script>

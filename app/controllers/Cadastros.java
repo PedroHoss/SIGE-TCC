@@ -1,7 +1,6 @@
 package controllers;
 
-import java.util.Arrays;
-import java.util.List;
+import java.util.Locale;
 
 import models.Pessoa;
 import models.Perfil;
@@ -9,66 +8,68 @@ import models.StatusPessoa;
 
 import play.mvc.Controller;
 
+import utils.CPF;
 import utils.Senhas;
 
 public class Cadastros extends Controller {
 
-    private static final List<String> CURSOS = Arrays.asList(
 
-        "Informática",
-        "Administração",
-        "Eletrotécnica",
-        "Licenciatura em Física",
-        "Tecnologia em Energias Renováveis"
-    );
+    // FORMULÁRIO DE CADASTRO
 
     public static void form() {
 
-        List<String> cursos = CURSOS;
-
-        render(cursos);
+        render();
     }
+
+
+    // REALIZAR CADASTRO
 
     public static void salvar(
             String nome,
-            String matricula,
-            String curso,
+            String email,
+            String cpf,
             String cep,
             String cidade,
             String uf,
             String senha,
             String confirmacao) {
 
+
+        // SEGURANÇA DA REQUISIÇÃO
+
         if (!"POST".equals(request.method)) {
 
             forbidden();
+            return;
         }
 
         checkAuthenticity();
 
-        nome = nome == null ? "" : nome.trim();
 
-        matricula = matricula == null ? "" : matricula.trim();
+        // NORMALIZAÇÃO DOS DADOS
 
-        curso = curso == null ? "" : curso.trim();
+        nome = nome == null
+            ? ""
+            : nome.trim();
 
-        cep = cep == null ? "" : cep.replace("-", "").trim();
+        email = Pessoa.normalizarEmail(email);
 
-        cidade = cidade == null ? "" : cidade.trim();
+        cpf = CPF.normalizar(cpf);
 
-        uf = uf == null ? "" : uf.trim();
+        cep = Pessoa.normalizarCEP(cep);
+
+        cidade = cidade == null
+            ? ""
+            : cidade.trim();
+
+        uf = uf == null
+            ? ""
+            : uf.trim().toUpperCase(Locale.ROOT);
 
 
-        // VALIDAÇÃO DO NOME
+        // VALIDAR NOME
 
-        if (nome.isEmpty()) {
-
-            validation.addError(
-                "nome",
-                "INFORME O NOME COMPLETO!"
-            );
-
-        } else if (nome.length() < 3 || nome.length() > 150) {
+        if (nome.length() < 3 || nome.length() > 150) {
 
             validation.addError(
                 "nome",
@@ -77,138 +78,120 @@ public class Cadastros extends Controller {
         }
 
 
-        // VALIDAÇÃO DA MATRÍCULA
+        // VALIDAR E-MAIL
 
-        if (matricula.isEmpty()) {
+        if (!Pessoa.emailAlunoValido(email)) {
 
             validation.addError(
-                "matricula",
-                "INFORME A MATRÍCULA!"
+                "email",
+                "UTILIZE UM E-MAIL COM O DOMÍNIO "
+                + "@escolar.edu.br!"
             );
 
-        } else if (!matricula.matches("[0-9]{14}")) {
+        } else if (
+            Pessoa.count("email = ?1", email) > 0
+        ) {
 
             validation.addError(
-                "matricula",
-                "A MATRÍCULA DEVE POSSUIR 14 DÍGITOS!"
-            );
-
-        } else if (Pessoa.count(
-                "matricula = ?1", matricula) > 0) {
-
-            validation.addError(
-                "matricula",
-                "MATRÍCULA JÁ CADASTRADA!"
+                "email",
+                "E-MAIL JÁ CADASTRADO!"
             );
         }
 
 
-        // VALIDAÇÃO DO CURSO
+        // VALIDAR CPF
 
-        if (curso.isEmpty()) {
+        if (!CPF.validar(cpf)) {
 
             validation.addError(
-                "curso",
-                "SELECIONE UM CURSO!"
+                "cpf",
+                "INFORME UM CPF VÁLIDO!"
             );
 
-        } else if (!CURSOS.contains(curso)) {
+        } else if (
+            Pessoa.count("cpf = ?1", cpf) > 0
+        ) {
 
             validation.addError(
-                "curso",
-                "SELECIONE UM CURSO VÁLIDO!"
-            );
-        }
-
-
-        // VALIDAÇÃO DO CEP
-
-        if (cep.isEmpty()) {
-
-            validation.addError(
-                "cep",
-                "INFORME O CEP!"
-            );
-
-        } else if (!cep.matches("[0-9]{8}")) {
-
-            validation.addError(
-                "cep",
-                "O CEP DEVE POSSUIR 8 DÍGITOS!"
-            );
-
-        } else if (cidade.isEmpty() || uf.isEmpty()) {
-
-            validation.addError(
-                "cep",
-                "REALIZE A CONSULTA DO CEP!"
-            );
-
-        } else if (cidade.length() > 100
-                || !uf.matches(
-                    "AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|"
-                    + "MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|"
-                    + "SC|SP|SE|TO"
-                )) {
-
-            validation.addError(
-                "cep",
-                "OS DADOS DO CEP SÃO INVÁLIDOS!"
+                "cpf",
+                "CPF JÁ CADASTRADO!"
             );
         }
 
 
-        // VALIDAÇÃO DA SENHA
+        // VALIDAR CEP
 
-        if (senha == null || senha.trim().isEmpty()) {
+        if (!Pessoa.cepValido(cep)) {
 
             validation.addError(
-                "senha",
-                "INFORME UMA SENHA!"
+                "cep",
+                "INFORME UM CEP VÁLIDO COM 8 DÍGITOS!"
             );
+        }
 
-        } else if (senha.length() < 6
+
+        // VALIDAR CIDADE
+
+        if (cidade.length() < 2
+                || cidade.length() > 150) {
+
+            validation.addError(
+                "cidade",
+                "INFORME UMA CIDADE VÁLIDA!"
+            );
+        }
+
+
+        // VALIDAR UF
+
+        if (!uf.matches(
+            "AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|"
+            + "MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|"
+            + "SP|SE|TO"
+        )) {
+
+            validation.addError(
+                "uf",
+                "INFORME UMA UF VÁLIDA!"
+            );
+        }
+
+
+        // VALIDAR SENHA
+
+        if (senha == null
+                || senha.length() < 6
                 || senha.length() > 128) {
 
             validation.addError(
                 "senha",
-                "A SENHA DEVE POSSUIR ENTRE 6 E 128 CARACTERES!"
+                "A SENHA DEVE TER ENTRE 6 E 128 CARACTERES!"
             );
         }
 
 
-        // VALIDAÇÃO DA CONFIRMAÇÃO
+        // VALIDAR CONFIRMAÇÃO
 
-        if (confirmacao == null
-                || confirmacao.trim().isEmpty()) {
-
-            validation.addError(
-                "confirmacao",
-                "CONFIRME SUA SENHA!"
-            );
-
-        } else if (senha == null
+        if (senha == null
+                || confirmacao == null
                 || !senha.equals(confirmacao)) {
 
             validation.addError(
                 "confirmacao",
-                "AS SENHAS INFORMADAS NÃO COINCIDEM!"
+                "AS SENHAS NÃO COINCIDEM!"
             );
         }
 
 
-        // VERIFICAÇÃO DOS ERROS
+        // RETORNAR ERROS AO FORMULÁRIO
 
         if (validation.hasErrors()) {
 
-            List<String> cursos = CURSOS;
-
             renderTemplate(
                 "Cadastros/form.html",
-                cursos,
                 nome,
-                matricula,
-                curso,
+                email,
+                cpf,
                 cep,
                 cidade,
                 uf
@@ -218,15 +201,15 @@ public class Cadastros extends Controller {
         }
 
 
-        // CADASTRO DO ALUNO
+        // CRIAR ALUNO
 
         Pessoa aluno = new Pessoa();
 
         aluno.nome = nome;
 
-        aluno.matricula = matricula;
+        aluno.email = email;
 
-        aluno.curso = curso;
+        aluno.cpf = cpf;
 
         aluno.cep = cep;
 
@@ -240,8 +223,13 @@ public class Cadastros extends Controller {
 
         aluno.status = StatusPessoa.ATIVO;
 
+
+        // PERSISTIR CADASTRO
+
         aluno.save();
 
+
+        // MENSAGEM DE SUCESSO
 
         flash.success(
             "CADASTRO REALIZADO COM SUCESSO! FAÇA SEU LOGIN."

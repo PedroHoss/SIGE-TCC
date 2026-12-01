@@ -16,9 +16,11 @@ public class Seguranca extends Controller {
     @Before
     static void auth() {
 
-        String usuarioLogado = session.get("usuarioLogado");
+        String usuarioLogado =
+            session.get("usuarioLogado");
 
-        String perfilUsuario = session.get("perfilUsuario");
+        String perfilUsuario =
+            session.get("perfilUsuario");
 
         boolean usuarioValido =
             usuarioLogado != null
@@ -29,10 +31,15 @@ public class Seguranca extends Controller {
             || Perfil.ADMINISTRADOR.name().equals(perfilUsuario);
 
         Pessoa pessoa = usuarioValido
-            ? Pessoa.find("matricula", usuarioLogado).first()
+
+            ? Pessoa.find(
+                "email", usuarioLogado
+            ).first()
+
             : null;
 
-        if (!usuarioValido || !perfilValido
+        if (!usuarioValido
+                || !perfilValido
                 || pessoa == null
                 || pessoa.status != StatusPessoa.ATIVO
                 || pessoa.perfil == null
@@ -47,7 +54,29 @@ public class Seguranca extends Controller {
             Logins.form();
             return;
         }
+
+        boolean dominioValido =
+
+            (pessoa.perfil == Perfil.SOLICITANTE
+                && Pessoa.emailAlunoValido(pessoa.email))
+
+            ||
+
+            (pessoa.perfil == Perfil.ADMINISTRADOR
+                && Pessoa.emailAdminValido(pessoa.email));
+
+        if (!dominioValido) {
+
+            session.clear();
+
+            flash.error(
+                "USUÁRIO SEM PERMISSÃO DE ACESSO!"
+            );
+
+            Logins.form();
+        }
     }
+
 
     @Before
     static void verificarAdministrador() {
@@ -62,11 +91,14 @@ public class Seguranca extends Controller {
 
         if (!temPerfil("ADMINISTRADOR")) {
 
-            Solicitacoes.listar(null, null, null, null, null);
+            Solicitacoes.listar(
+                null, null, null, null, null
+            );
 
             return;
         }
     }
+
 
     public static boolean temPerfil(String perfil) {
 
@@ -75,9 +107,11 @@ public class Seguranca extends Controller {
             return false;
         }
 
-        String usuarioLogado = session.get("usuarioLogado");
+        String usuarioLogado =
+            session.get("usuarioLogado");
 
-        String perfilUsuario = session.get("perfilUsuario");
+        String perfilUsuario =
+            session.get("perfilUsuario");
 
         if (usuarioLogado == null
                 || usuarioLogado.trim().isEmpty()
@@ -89,27 +123,18 @@ public class Seguranca extends Controller {
         return perfil.equals(perfilUsuario);
     }
 
-    public static boolean temAlgumPerfil(String... perfis) {
+
+    public static boolean temAlgumPerfil(
+            String... perfis) {
 
         if (perfis == null || perfis.length == 0) {
 
             return false;
         }
 
-        String usuarioLogado = session.get("usuarioLogado");
-
-        String perfilUsuario = session.get("perfilUsuario");
-
-        if (usuarioLogado == null
-                || usuarioLogado.trim().isEmpty()
-                || perfilUsuario == null) {
-
-            return false;
-        }
-
         for (String perfil : perfis) {
 
-            if (perfilUsuario.equals(perfil)) {
+            if (temPerfil(perfil)) {
 
                 return true;
             }

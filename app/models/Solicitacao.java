@@ -27,8 +27,8 @@ public class Solicitacao extends Model {
     @MaxSize(150)
     public String solicitante;
 
-    @Column(length = 14)
-    public String matriculaSolicitante;
+    @Column(length = 150)
+    public String emailSolicitante;
 
     @Required
     @MinSize(3)
@@ -69,7 +69,6 @@ public class Solicitacao extends Model {
     public Solicitacao() {
 
         this.status = Status.ABERTA;
-
         this.prioridade = Prioridade.MEDIA;
     }
 

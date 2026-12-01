@@ -13,63 +13,62 @@ import play.jobs.OnApplicationStart;
 @OnApplicationStart
 public class Inicializador extends Job {
 
-    @Override
-    public void doJob() {
+	@Override
+	public void doJob() {
 
-        if (TipoServico.count() == 0) {
+		if (TipoServico.count() == 0) {
 
-            TipoServico tipo1 = new TipoServico();
-            tipo1.nome = "Manutenção elétrica";
-            tipo1.save();
+			String[] tipos = {
 
-            TipoServico tipo2 = new TipoServico();
-            tipo2.nome = "Manutenção hidráulica";
-            tipo2.save();
+					"Manutenção elétrica",
 
-            TipoServico tipo3 = new TipoServico();
-            tipo3.nome = "Manutenção predial";
-            tipo3.save();
+					"Manutenção hidráulica",
 
-            TipoServico tipo4 = new TipoServico();
-            tipo4.nome = "Manutenção de computadores";
-            tipo4.save();
+					"Manutenção predial",
 
-            TipoServico tipo5 = new TipoServico();
-            tipo5.nome = "Manutenção de equipamentos";
-            tipo5.save();
+					"Manutenção de computadores",
 
-            TipoServico tipo6 = new TipoServico();
-            tipo6.nome = "Limpeza";
-            tipo6.save();
+					"Manutenção de equipamentos",
 
-            TipoServico tipo7 = new TipoServico();
-            tipo7.nome = "Climatização";
-            tipo7.save();
+					"Limpeza",
 
-            TipoServico tipo8 = new TipoServico();
-            tipo8.nome = "Serviços gerais";
-            tipo8.save();
+					"Climatização",
 
-            TipoServico tipo9 = new TipoServico();
-            tipo9.nome = "Outros";
-            tipo9.save();
-        }
+					"Serviços gerais",
 
-        if (Pessoa.find("matricula", "100001").first() == null) {
+					"Outros" };
 
-            Pessoa admin = new Pessoa();
+			for (String nome : tipos) {
 
-            admin.matricula = "100001";
+				TipoServico tipo = new TipoServico();
 
-            admin.nome = "Administrador";
+				tipo.nome = nome;
 
-            admin.senha = Senhas.gerar("admin123");
+				tipo.save();
+			}
+		}
 
-            admin.perfil = Perfil.ADMINISTRADOR;
+		// CONTA ADMINISTRATIVA
 
-            admin.status = StatusPessoa.ATIVO;
+		String emailAdmin = "admin@escolar.admin.br";
 
-            admin.save();
-        }
-    }
-}	
+		if (Pessoa.find("email", emailAdmin).first() == null) {
+
+			Pessoa admin = new Pessoa();
+
+			admin.email = emailAdmin;
+
+			admin.nome = "Administrador";
+
+			admin.cpf = null;
+
+			admin.senha = Senhas.gerar("admin123");
+
+			admin.perfil = Perfil.ADMINISTRADOR;
+
+			admin.status = StatusPessoa.ATIVO;
+
+			admin.save();
+		}
+	}
+}
